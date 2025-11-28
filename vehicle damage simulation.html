@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>자기차량손해 시뮬레이션</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 24px 28px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      margin-top: 0;
+      margin-bottom: 8px;
+      color: #111827;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: #6b7280;
+      margin-bottom: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px 18px;
+      margin-bottom: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 0.9rem;
+      color: #374151;
+      font-weight: 600;
+    }
+
+    input[type="number"] {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px rgba(37,99,235,0.4);
+    }
+
+    .unit {
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    .btn-row {
+      margin-top: 6px;
+      margin-bottom: 16px;
+    }
+
+    button {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: none;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    .result-section {
+      margin-top: 8px;
+    }
+
+    .result-card {
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+    }
+
+    .result-card.highlight {
+      background: #111827;
+      color: #f9fafb;
+      border-color: #111827;
+    }
+
+    .result-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .result-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .result-desc {
+      font-size: 0.86rem;
+      color: #6b7280;
+    }
+
+    .result-card.highlight .result-desc {
+      color: #9ca3af;
+    }
+
+    .divider {
+      border-top: 1px dashed #d4d4d8;
+      margin: 16px 0;
+    }
+
+    .formula {
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+    .error {
+      margin-top: 6px;
+      font-size: 0.85rem;
+      color: #b91c1c;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>자기차량손해 시뮬레이션</h1>
+    <p class="subtitle">
+      수리비(손해액), 가입금액(보상 한도), 자기부담 조건을 입력하면<br>
+      <strong>자기부담금, 보험금, 최종 본인 부담액</strong>을 계산해 줍니다.<br>
+      (기본값: 가입금액 405만 원, 자기부담 20% / 최소 20만 ~ 최대 50만)
+    </p>
+
+    <!-- 입력 영역 -->
+    <div class="form-grid">
+      <div class="field">
+        <label for="damageAmount">수리비 (손해액)</label>
+        <input id="damageAmount" type="number" min="0" step="10000" value="10000000" />
+        <span class="unit">단위: 원 (예: 1,000만 원 → 10000000)</span>
+      </div>
+
+      <div class="field">
+        <label for="coverageLimit">가입금액 (보상 한도)</label>
+        <input id="coverageLimit" type="number" min="0" step="10000" value="4050000" />
+        <span class="unit">단위: 원 (예: 405만 원 → 4050000)</span>
+      </div>
+
+      <div class="field">
+        <label for="deductRate">자기부담금 비율</label>
+        <input id="deductRate" type="number" min="0" step="1" value="20" />
+        <span class="unit">단위: % (손해액 × 비율)</span>
+      </div>
+
+      <div class="field">
+        <label for="deductMin">자기부담금 최소 금액</label>
+        <input id="deductMin" type="number" min="0" step="10000" value="200000" />
+        <span class="unit">단위: 원 (예: 20만 원 → 200000)</span>
+      </div>
+
+      <div class="field">
+        <label for="deductMax">자기부담금 최대 금액</label>
+        <input id="deductMax" type="number" min="0" step="10000" value="500000" />
+        <span class="unit">단위: 원 (예: 50만 원 → 500000)</span>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" onclick="calculate()">계산하기</button>
+    </div>
+
+    <div id="error" class="error" style="display:none;"></div>
+
+    <!-- 결과 영역 -->
+    <div class="result-section" id="resultSection" style="display:none;">
+      <div class="result-card">
+        <div class="result-title">1) 자기부담금 계산</div>
+        <div class="result-value" id="deductibleDisplay">-</div>
+        <div class="result-desc" id="deductibleDetail"></div>
+      </div>
+
+      <div class="result-card">
+        <div class="result-title">2) 보험사가 보상으로 인정하는 손해액</div>
+        <div class="result-value" id="recognizedDamageDisplay">-</div>
+        <div class="result-desc" id="recognizedDamageDetail"></div>
+      </div>
+
+      <div class="result-card">
+        <div class="result-title">3) 보험금(보험사가 실제로 지급하는 금액)</div>
+        <div class="result-value" id="payoutDisplay">-</div>
+        <div class="result-desc" id="payoutDetail"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="result-card highlight">
+        <div class="result-title">4) 최종 본인 부담액 (수리비에서 보험금을 뺀 금액)</div>
+        <div class="result-value" id="outOfPocketDisplay">-</div>
+        <div class="result-desc" id="outOfPocketDetail"></div>
+      </div>
+
+      <p class="formula">
+        ※ 계산식 요약:<br>
+        ① 자기부담금 = min(max(손해액 × 비율, 최소금액), 최대금액)<br>
+        ② 인정 손해액 = min(손해액, 가입금액)<br>
+        ③ 보험금 = max(0, 인정 손해액 - 자기부담금)<br>
+        ④ 최종 본인 부담액 = 손해액 - 보험금
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function formatMoney(value) {
+      return value.toLocaleString('ko-KR') + '원';
+    }
+
+    function calculate() {
+      const damage = Number(document.getElementById('damageAmount').value);
+      const limit = Number(document.getElementById('coverageLimit').value);
+      const rate = Number(document.getElementById('deductRate').value);
+      const minDeduct = Number(document.getElementById('deductMin').value);
+      const maxDeduct = Number(document.getElementById('deductMax').value);
+
+      const errorEl = document.getElementById('error');
+      const resultSection = document.getElementById('resultSection');
+
+      // 초기화
+      errorEl.style.display = 'none';
+      resultSection.style.display = 'none';
+
+      // 기본 검증
+      if (damage <= 0) {
+        errorEl.textContent = '수리비(손해액)를 0보다 큰 값으로 입력해 주세요.';
+        errorEl.style.display = 'block';
+        return;
+      }
+      if (limit < 0 || rate < 0 || minDeduct < 0 || maxDeduct < 0) {
+        errorEl.textContent = '모든 금액과 비율은 0 이상이어야 합니다.';
+        errorEl.style.display = 'block';
+        return;
+      }
+      if (minDeduct > maxDeduct) {
+        errorEl.textContent = '자기부담금 최소 금액이 최대 금액보다 클 수 없습니다.';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      // 1) 자기부담금 계산
+      const rawDeduct = damage * (rate / 100);
+      const deductible = Math.min(Math.max(rawDeduct, minDeduct), maxDeduct);
+
+      // 2) 보험사가 인정하는 손해액 (가입금액 한도 적용)
+      const recognizedDamage = Math.min(damage, limit);
+
+      // 3) 보험금 (음수가 되지 않도록 0 하한)
+      const payout = Math.max(0, recognizedDamage - deductible);
+
+      // 4) 최종 본인 부담액
+      const outOfPocket = damage - payout;
+
+      // 화면 출력
+      document.getElementById('deductibleDisplay').textContent = formatMoney(deductible);
+      document.getElementById('deductibleDetail').textContent =
+        '기본 계산: 손해액 × ' + rate + '% = ' +
+        formatMoney(rawDeduct) +
+        ' → 최소·최대 한도(' + formatMoney(minDeduct) + ' ~ ' +
+        formatMoney(maxDeduct) + ') 적용';
+
+      document.getElementById('recognizedDamageDisplay').textContent =
+        formatMoney(recognizedDamage);
+      document.getElementById('recognizedDamageDetail').textContent =
+        '손해액 ' + formatMoney(damage) +
+        ' 중에서 가입금액(보상 한도) ' + formatMoney(limit) +
+        '을 넘지 않는 범위까지만 인정';
+
+      document.getElementById('payoutDisplay').textContent = formatMoney(payout);
+      document.getElementById('payoutDetail').textContent =
+        '인정 손해액 ' + formatMoney(recognizedDamage) +
+        ' - 자기부담금 ' + formatMoney(deductible) +
+        ' = ' + formatMoney(payout);
+
+      document.getElementById('outOfPocketDisplay').textContent =
+        formatMoney(outOfPocket);
+      document.getElementById('outOfPocketDetail').textContent =
+        '총 수리비(손해액) ' + formatMoney(damage) +
+        ' - 보험금 ' + formatMoney(payout) +
+        ' = 최종 본인 부담 ' + formatMoney(outOfPocket);
+
+      resultSection.style.display = 'block';
+    }
+
+    // 페이지 처음 열렸을 때 자동 계산 한 번 실행
+    window.addEventListener('DOMContentLoaded', calculate);
+  </script>
+</body>
+</html>

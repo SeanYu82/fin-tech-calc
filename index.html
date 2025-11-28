@@ -1,0 +1,172 @@
+---
+layout: null
+---
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML File Viewer</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background-color: #f0f2f5;
+            border-right: 1px solid #e1e4e8;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            background-color: #fff;
+            border-bottom: 1px solid #e1e4e8;
+        }
+        
+        .sidebar-header h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: #24292e;
+        }
+        
+        .menu-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+        
+        .menu-list li a {
+            display: block;
+            padding: 12px 20px;
+            text-decoration: none;
+            color: #586069;
+            border-bottom: 1px solid #eaecef;
+            transition: background-color 0.2s, color 0.2s;
+            font-size: 0.95rem;
+            word-break: break-all;
+        }
+        
+        .menu-list li a:hover {
+            background-color: #fff;
+            color: #0366d6;
+        }
+        
+        .menu-list li a.active {
+            background-color: #fff;
+            color: #0366d6;
+            border-left: 4px solid #0366d6;
+            font-weight: 600;
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            flex-grow: 1;
+            background-color: #fff;
+            position: relative;
+        }
+        
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+                transition: width 0.3s;
+            }
+            
+            .sidebar:hover {
+                width: 250px;
+            }
+            
+            .sidebar-header h2 {
+                display: none;
+            }
+            
+            .sidebar:hover .sidebar-header h2 {
+                display: block;
+            }
+            
+            .menu-list li a {
+                padding: 15px 10px;
+                text-align: center;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            
+            .sidebar:hover .menu-list li a {
+                text-align: left;
+                padding: 12px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>Files</h2>
+        </div>
+        <ul class="menu-list" id="menuList">
+            {% assign static_html_files = site.static_files | where_exp: "item", "item.extname == '.html'" %}
+            {% for file in static_html_files %}
+                {% if file.name != 'index.html' %}
+                <li>
+                    <a href="{{ file.path | relative_url }}" target="content-frame" onclick="setActive(this)">{{ file.name }}</a>
+                </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% for page in site.pages %}
+                {% if page.name != 'index.html' and page.url contains '.html' %}
+                <li>
+                    <a href="{{ page.url | relative_url }}" target="content-frame" onclick="setActive(this)">{{ page.name }}</a>
+                </li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    </div>
+    <div class="main-content">
+        <iframe name="content-frame" id="contentFrame" src=""></iframe>
+    </div>
+
+    <script>
+        // Set first link as active and load it if no specific page requested
+        document.addEventListener('DOMContentLoaded', function() {
+            const links = document.querySelectorAll('.menu-list a');
+            if (links.length > 0) {
+                // Load the first link by default
+                const firstLink = links[0];
+                firstLink.classList.add('active');
+                document.getElementById('contentFrame').src = firstLink.getAttribute('href');
+            }
+        });
+
+        function setActive(element) {
+            // Remove active class from all links
+            const links = document.querySelectorAll('.menu-list a');
+            links.forEach(link => link.classList.remove('active'));
+            
+            // Add active class to clicked link
+            element.classList.add('active');
+        }
+    </script>
+</body>
+</html>
+
